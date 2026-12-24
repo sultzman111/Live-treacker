@@ -48,6 +48,10 @@ app.use(express.static(PUBLIC_DIR));
 app.use('/uploads/profiles', express.static(PROFILE_DIR));
 
 // Page routes
+app.get('/', (req, res) => {
+  res.sendFile(path.join(PUBLIC_DIR, 'index.html'));
+});
+
 app.get('/login', (req, res) => {
   res.sendFile(path.join(PUBLIC_DIR, 'login.html'));
 });
