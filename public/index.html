@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -7,7 +6,7 @@
   <title>Live Map</title>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <link rel="stylesheet" href="style.css" />
-<link rel="icon" type="image/png" href="/Screenshot 2026-12-24 210346.png" />
+  <link rel="icon" type="image/png" href="/Screenshot 2026-12-24 210346.png" />
   <style>
     .profile-picture-area {
       display: flex;
@@ -45,6 +44,54 @@
       opacity: .75;
       margin: 4px 0 0;
     }
+
+    /* Enhanced navigation styling */
+    .top-nav,
+    .bottom-nav {
+      backdrop-filter: blur(10px);
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 700;
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .nav-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      white-space: nowrap;
+      transition: transform 0.15s ease, opacity 0.15s ease, background-color 0.2s ease;
+    }
+
+    .nav-btn:hover {
+      transform: translateY(-1px);
+    }
+
+    .nav-btn:active {
+      transform: translateY(0);
+    }
+
+    .nav-icon {
+      font-size: 1em;
+      line-height: 1;
+    }
+
+    @media (max-width: 600px) {
+      .bottom-nav .nav-label {
+        font-size: 11px;
+      }
+    }
   </style>
 </head>
 
@@ -52,35 +99,65 @@
   <main id="map"></main>
 
   <!-- Signed-out navigation -->
-  <nav id="guestNav" class="top-nav">
-    <span class="brand">Live Map</span>
+  <nav id="guestNav" class="top-nav" aria-label="Guest navigation">
+    <span class="brand">
+      <span class="nav-icon" aria-hidden="true">🗺️</span>
+      <span>Live Map</span>
+    </span>
 
     <div class="nav-actions">
-      <button class="nav-btn themeToggleBtn">Theme</button>
-      <a href="/login" class="nav-btn">Sign In</a>
-      <a href="/signup" class="nav-btn primary">Sign Up</a>
+      <button class="nav-btn themeToggleBtn" type="button">
+        <span class="nav-icon" aria-hidden="true">🌓</span>
+        <span class="nav-label">Theme</span>
+      </button>
+      <a href="/login" class="nav-btn">
+        <span class="nav-icon" aria-hidden="true">🔑</span>
+        <span class="nav-label">Sign In</span>
+      </a>
+      <a href="/signup" class="nav-btn primary">
+        <span class="nav-icon" aria-hidden="true">✨</span>
+        <span class="nav-label">Sign Up</span>
+      </a>
     </div>
   </nav>
 
   <div id="statusPill" class="status-pill">
-    Finding your current location...
+    📍 Finding your current location...
   </div>
 
   <!-- Signed-in navigation -->
-  <nav id="userNav" class="bottom-nav hidden">
-    <button id="locateMeBtn" class="nav-btn">Map</button>
-    <button id="sharePanelBtn" class="nav-btn primary">Share</button>
-    <button id="friendsPanelBtn" class="nav-btn">Friends</button>
-    <button id="locateCodePanelBtn" class="nav-btn teal">Locate</button>
-    <button id="profilePanelBtn" class="nav-btn">Profile</button>
-    <button class="nav-btn themeToggleBtn">Theme</button>
+  <nav id="userNav" class="bottom-nav hidden" aria-label="Main navigation">
+    <button id="locateMeBtn" class="nav-btn" type="button">
+      <span class="nav-icon" aria-hidden="true">🗺️</span>
+      <span class="nav-label">Map</span>
+    </button>
+    <button id="sharePanelBtn" class="nav-btn primary" type="button">
+      <span class="nav-icon" aria-hidden="true">📡</span>
+      <span class="nav-label">Share</span>
+    </button>
+    <button id="friendsPanelBtn" class="nav-btn" type="button">
+      <span class="nav-icon" aria-hidden="true">👥</span>
+      <span class="nav-label">Friends</span>
+    </button>
+    <button id="locateCodePanelBtn" class="nav-btn teal" type="button">
+      <span class="nav-icon" aria-hidden="true">🔎</span>
+      <span class="nav-label">Locate</span>
+    </button>
+    <button id="profilePanelBtn" class="nav-btn" type="button">
+      <span class="nav-icon" aria-hidden="true">👤</span>
+      <span class="nav-label">Profile</span>
+    </button>
+    <button class="nav-btn themeToggleBtn" type="button">
+      <span class="nav-icon" aria-hidden="true">🌓</span>
+      <span class="nav-label">Theme</span>
+    </button>
   </nav>
 
   <!-- Share Panel -->
   <section id="sharePanel" class="panel hidden">
     <div class="panel-header">
       <h3>Share My Location</h3>
-      <button data-close="sharePanel">✕</button>
+      <button data-close="sharePanel" type="button">✕</button>
     </div>
 
     <p class="muted">
@@ -89,15 +166,15 @@
     </p>
 
     <div class="row">
-      <button id="startGuestBtn" class="primary">Start Guest Share</button>
-      <button id="disconnectGuestBtn" class="danger" disabled>
+      <button id="startGuestBtn" class="primary" type="button">Start Guest Share</button>
+      <button id="disconnectGuestBtn" class="danger" type="button" disabled>
         Disconnect Guest
       </button>
     </div>
 
     <div class="row">
       <code id="guestCodeText" class="code-box">No active guest</code>
-      <button id="copyGuestCodeBtn">Copy</button>
+      <button id="copyGuestCodeBtn" type="button">Copy</button>
     </div>
 
     <hr />
@@ -108,12 +185,12 @@
     </p>
 
     <div class="row">
-      <button id="generateCodeBtn">Generate Code</button>
+      <button id="generateCodeBtn" type="button">Generate Code</button>
     </div>
 
     <div class="row">
       <code id="generatedCodeText" class="code-box">No code yet</code>
-      <button id="copyCodeBtn">Copy</button>
+      <button id="copyCodeBtn" type="button">Copy</button>
     </div>
   </section>
 
@@ -121,7 +198,7 @@
   <section id="locatePanel" class="panel hidden">
     <div class="panel-header">
       <h3>Locate</h3>
-      <button data-close="locatePanel">✕</button>
+      <button data-close="locatePanel" type="button">✕</button>
     </div>
 
     <p class="muted">
@@ -136,10 +213,10 @@
         placeholder="e.g. GST-A1B2C3 or LOC-A1B2C3"
       />
 
-      <button id="locateByCodeBtn" class="teal">Locate</button>
+      <button id="locateByCodeBtn" class="teal" type="button">Locate</button>
     </div>
 
-    <button id="stopTrackingTargetBtn" class="danger hidden">
+    <button id="stopTrackingTargetBtn" class="danger hidden" type="button">
       Stop Live Tracking
     </button>
   </section>
@@ -148,7 +225,7 @@
   <section id="friendsPanel" class="panel hidden">
     <div class="panel-header">
       <h3>Map Friends</h3>
-      <button data-close="friendsPanel">✕</button>
+      <button data-close="friendsPanel" type="button">✕</button>
     </div>
 
     <div id="requestsBox" class="hidden">
@@ -164,7 +241,7 @@
 
     <div class="row">
       <code id="myUidText" class="code-box">---</code>
-      <button id="copyUidBtn">Copy</button>
+      <button id="copyUidBtn" type="button">Copy</button>
     </div>
 
     <div class="row">
@@ -174,7 +251,7 @@
         placeholder="Friend UID (e.g. UID-XXXXXX)"
       />
 
-      <button id="addFriendBtn" class="primary">Add</button>
+      <button id="addFriendBtn" class="primary" type="button">Add</button>
     </div>
 
     <div id="friendsList"></div>
@@ -184,7 +261,7 @@
   <section id="profilePanel" class="panel hidden">
     <div class="panel-header">
       <h3>Profile</h3>
-      <button data-close="profilePanel">✕</button>
+      <button data-close="profilePanel" type="button">✕</button>
     </div>
 
     <!-- PROFILE PICTURE UPLOAD -->
@@ -245,7 +322,7 @@
       Tip: Click anywhere on the map to set a manual pin if testing on a laptop.
     </p>
 
-    <button id="logoutBtn" class="danger">Log Out</button>
+    <button id="logoutBtn" class="danger" type="button">Log Out</button>
   </section>
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
