@@ -30,14 +30,22 @@ const {
 const app = express();
 const PORT = Number(process.env.PORT) || 3000;
 const GUEST_TTL_MINUTES = Number(process.env.GUEST_SHARE_TTL_MINUTES) || 60;
+const isVercel = Boolean(process.env.VERCEL);
 
 const PUBLIC_DIR = path.join(__dirname, 'public');
-const PROFILE_DIR = path.join(PUBLIC_DIR, 'uploads', 'profiles');
+const PROFILE_DIR = isVercel
+  ? '/tmp/profiles'
+  : path.join(PUBLIC_DIR, 'uploads', 'profiles');
 
-fs.mkdirSync(PROFILE_DIR, { recursive: true });
+try {
+  fs.mkdirSync(PROFILE_DIR, { recursive: true });
+} catch (err) {
+  console.warn('Could not create profile dir:', err.message);
+}
 
 app.use(express.json({ limit: '7mb' }));
 app.use(express.static(PUBLIC_DIR));
+app.use('/uploads/profiles', express.static(PROFILE_DIR));
 
 // Page routes
 app.get('/login', (req, res) => {
@@ -626,8 +634,12 @@ app.get('/api/v1/locations/friend', requireAuth, (req, res) => {
   });
 });
 
-// START SERVER
+// START SERVER (local) / EXPORT (Vercel)
 
-app.listen(PORT, () => {
-  console.log(`Live Map running at http://localhost:${PORT}`);
-});
+if (!isVercel) {
+  app.listen(PORT, () => {
+    console.log(`Live Map running at http://localhost:${PORT}`);
+  });
+}
+
+module.exports = app;
