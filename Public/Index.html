@@ -1,0 +1,254 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Live Map</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="stylesheet" href="style.css" />
+
+  <style>
+    .profile-picture-area {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin: 14px 0;
+      padding: 12px;
+      border: 1px solid rgba(148,163,184,.25);
+      border-radius: 12px;
+    }
+
+    .profile-picture-preview {
+      width: 76px;
+      height: 76px;
+      border-radius: 50%;
+      object-fit: cover;
+      background: #1e293b;
+      border: 2px solid rgba(148,163,184,.5);
+    }
+
+    .profile-picture-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .profile-picture-actions input {
+      max-width: 100%;
+      font-size: 13px;
+    }
+
+    .profile-picture-note {
+      font-size: 12px;
+      opacity: .75;
+      margin: 4px 0 0;
+    }
+  </style>
+</head>
+
+<body>
+  <main id="map"></main>
+
+  <!-- Signed-out navigation -->
+  <nav id="guestNav" class="top-nav">
+    <span class="brand">Live Map</span>
+
+    <div class="nav-actions">
+      <button class="nav-btn themeToggleBtn">Theme</button>
+      <a href="/login" class="nav-btn">Sign In</a>
+      <a href="/signup" class="nav-btn primary">Sign Up</a>
+    </div>
+  </nav>
+
+  <div id="statusPill" class="status-pill">
+    Finding your current location...
+  </div>
+
+  <!-- Signed-in navigation -->
+  <nav id="userNav" class="bottom-nav hidden">
+    <button id="locateMeBtn" class="nav-btn">Map</button>
+    <button id="sharePanelBtn" class="nav-btn primary">Share</button>
+    <button id="friendsPanelBtn" class="nav-btn">Friends</button>
+    <button id="locateCodePanelBtn" class="nav-btn teal">Locate</button>
+    <button id="profilePanelBtn" class="nav-btn">Profile</button>
+    <button class="nav-btn themeToggleBtn">Theme</button>
+  </nav>
+
+  <!-- Share Panel -->
+  <section id="sharePanel" class="panel hidden">
+    <div class="panel-header">
+      <h3>Share My Location</h3>
+      <button data-close="sharePanel">✕</button>
+    </div>
+
+    <p class="muted">
+      <strong>Guest Session:</strong>
+      Connects you and a guest while active until you disconnect.
+    </p>
+
+    <div class="row">
+      <button id="startGuestBtn" class="primary">Start Guest Share</button>
+      <button id="disconnectGuestBtn" class="danger" disabled>
+        Disconnect Guest
+      </button>
+    </div>
+
+    <div class="row">
+      <code id="guestCodeText" class="code-box">No active guest</code>
+      <button id="copyGuestCodeBtn">Copy</button>
+    </div>
+
+    <hr />
+
+    <p class="muted">
+      <strong>One-Time Share Code:</strong>
+      Send this code through any app.
+    </p>
+
+    <div class="row">
+      <button id="generateCodeBtn">Generate Code</button>
+    </div>
+
+    <div class="row">
+      <code id="generatedCodeText" class="code-box">No code yet</code>
+      <button id="copyCodeBtn">Copy</button>
+    </div>
+  </section>
+
+  <!-- Locate Panel -->
+  <section id="locatePanel" class="panel hidden">
+    <div class="panel-header">
+      <h3>Locate</h3>
+      <button data-close="locatePanel">✕</button>
+    </div>
+
+    <p class="muted">
+      Enter a guest code (<code>GST-...</code>) or share code
+      (<code>LOC-...</code>).
+    </p>
+
+    <div class="row">
+      <input
+        id="locateCodeInput"
+        type="text"
+        placeholder="e.g. GST-A1B2C3 or LOC-A1B2C3"
+      />
+
+      <button id="locateByCodeBtn" class="teal">Locate</button>
+    </div>
+
+    <button id="stopTrackingTargetBtn" class="danger hidden">
+      Stop Live Tracking
+    </button>
+  </section>
+
+  <!-- Friends Panel -->
+  <section id="friendsPanel" class="panel hidden">
+    <div class="panel-header">
+      <h3>Map Friends</h3>
+      <button data-close="friendsPanel">✕</button>
+    </div>
+
+    <div id="requestsBox" class="hidden">
+      <p class="muted">
+        <strong>Incoming Location Requests</strong>
+      </p>
+
+      <div id="requestsList"></div>
+      <hr />
+    </div>
+
+    <p class="muted">Your UID:</p>
+
+    <div class="row">
+      <code id="myUidText" class="code-box">---</code>
+      <button id="copyUidBtn">Copy</button>
+    </div>
+
+    <div class="row">
+      <input
+        id="friendUidInput"
+        type="text"
+        placeholder="Friend UID (e.g. UID-XXXXXX)"
+      />
+
+      <button id="addFriendBtn" class="primary">Add</button>
+    </div>
+
+    <div id="friendsList"></div>
+  </section>
+
+  <!-- Profile Panel -->
+  <section id="profilePanel" class="panel hidden">
+    <div class="panel-header">
+      <h3>Profile</h3>
+      <button data-close="profilePanel">✕</button>
+    </div>
+
+    <!-- PROFILE PICTURE UPLOAD -->
+    <div class="profile-picture-area">
+
+      <img
+        id="profilePicturePreview"
+        class="profile-picture-preview"
+        src="/default-avatar.svg"
+        alt="Your profile picture"
+      />
+
+      <div class="profile-picture-actions">
+
+        <label for="profilePictureInput">
+          <strong>Profile picture</strong>
+        </label>
+
+        <input
+          id="profilePictureInput"
+          type="file"
+          accept="image/png,image/jpeg,image/webp"
+        />
+
+        <button
+          id="saveProfilePictureBtn"
+          class="primary"
+          type="button"
+        >
+          Save Picture
+        </button>
+
+        <p class="profile-picture-note">
+          JPG, PNG or WEBP · up to 5 MB.
+          Friends can see this on your friend card and live map marker.
+        </p>
+
+        <p
+          id="profilePictureStatus"
+          class="profile-picture-note"
+          aria-live="polite"
+        ></p>
+
+      </div>
+    </div>
+
+    <p>
+      <strong>Username:</strong>
+      <span id="profileUsername">-</span>
+    </p>
+
+    <p>
+      <strong>UID:</strong>
+      <span id="profileUid">-</span>
+    </p>
+
+    <p class="muted">
+      Tip: Click anywhere on the map to set a manual pin if testing on a laptop.
+    </p>
+
+    <button id="logoutBtn" class="danger">Log Out</button>
+  </section>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

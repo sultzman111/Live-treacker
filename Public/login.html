@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sign In - Live Map</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body class="auth-page">
+  <div class="auth-card">
+    <div class="panel-header">
+      <h2>Sign In</h2>
+      <button id="themeBtn" type="button">Theme</button>
+    </div>
+    <p class="muted">Only one active login is allowed per account at a time.</p>
+    <form id="loginForm">
+      <input id="username" type="text" placeholder="Username" required minlength="3" />
+      <input id="password" type="password" placeholder="Password" required minlength="6" />
+      <button type="submit" class="primary">Sign In</button>
+    </form>
+    <p id="err" class="error-text"></p>
+    <p class="auth-footer">
+      New here? <a href="/signup">Create an account</a> · <a href="/">Back to Map</a>
+    </p>
+  </div>
+
+  <script>
+    if (localStorage.getItem('theme') === 'light') document.body.classList.add('light-theme');
+    document.getElementById('themeBtn').onclick = () => {
+      document.body.classList.toggle('light-theme');
+      localStorage.setItem('theme', document.body.classList.contains('light-theme') ? 'light' : 'dark');
+    };
+
+    document.getElementById('loginForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const err = document.getElementById('err');
+      err.textContent = '';
+      const res = await fetch('/api/v1/auth/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          username: document.getElementById('username').value.trim(),
+          password: document.getElementById('password').value
+        })
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        err.textContent = data.error || 'Sign in failed';
+        return;
+      }
+      localStorage.setItem('sessionToken', data.token);
+      window.location.href = '/';
+    });
+  </script>
+</body>
+</html>

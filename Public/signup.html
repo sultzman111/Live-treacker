@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sign Up - Live Map</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body class="auth-page">
+  <div class="auth-card">
+    <div class="panel-header">
+      <h2>Create Account</h2>
+      <button id="themeBtn" type="button">Theme</button>
+    </div>
+    <p class="muted">You will receive a unique UID for connecting with map friends.</p>
+    <form id="signupForm">
+      <input id="username" type="text" placeholder="Username (3+ chars)" required minlength="3" />
+      <input id="password" type="password" placeholder="Password (6+ chars)" required minlength="6" />
+      <button type="submit" class="primary">Sign Up</button>
+    </form>
+    <p id="err" class="error-text"></p>
+    <p class="auth-footer">
+      Already have an account? <a href="/login">Sign In</a> · <a href="/">Back to Map</a>
+    </p>
+  </div>
+
+  <script>
+    if (localStorage.getItem('theme') === 'light') document.body.classList.add('light-theme');
+    document.getElementById('themeBtn').onclick = () => {
+      document.body.classList.toggle('light-theme');
+      localStorage.setItem('theme', document.body.classList.contains('light-theme') ? 'light' : 'dark');
+    };
+
+    document.getElementById('signupForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const err = document.getElementById('err');
+      err.textContent = '';
+      const res = await fetch('/api/v1/auth/signup', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          username: document.getElementById('username').value.trim(),
+          password: document.getElementById('password').value
+        })
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        err.textContent = data.error || 'Sign up failed';
+        return;
+      }
+      localStorage.setItem('sessionToken', data.token);
+      window.location.href = '/';
+    });
+  </script>
+</body>
+</html>
